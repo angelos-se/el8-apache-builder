@@ -63,8 +63,6 @@ LogFormat "%h %l %u %t %r %>s %b" combined
 CustomLog /proc/self/fd/1 combined
 LogLevel warn
 
-LoadModule mpm_event_module modules/mod_mpm_event.so
-LoadModule so_module modules/mod_so.so
 LoadModule unixd_module modules/mod_unixd.so
 LoadModule authz_core_module modules/mod_authz_core.so
 LoadModule authz_host_module modules/mod_authz_host.so

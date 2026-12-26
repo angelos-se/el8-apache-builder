@@ -164,8 +164,11 @@ prepare_rpmbuild_tree() {
 }
 
 build_component() {
-    local comp=$1 rb="${STAGE}/rpmbuild" cdir f rpms=()
+    local comp=$1 rb="${STAGE}/rpmbuild" cdir f rpms=() want
     local logf="${STAGE}/rpmbuild-${comp}.log"
+    rm -rf "${rb}/BUILD" "${rb}/BUILDROOT" "${rb}/RPMS" "${rb}/SRPMS"
+    mkdir -p "${rb}/BUILD" "${rb}/BUILDROOT" "${rb}/RPMS" "${rb}/SRPMS"
+    chown builder:builder "${rb}/BUILD" "${rb}/BUILDROOT" "${rb}/RPMS" "${rb}/SRPMS"
     log "building ${comp} ${VER[$comp]}-${SEQ[$comp]}${DIST} (rpmbuild $(rpmbuild --version | awk '{print $3}'))"
     if ! run_as_builder rpmbuild -bb "${rb}/SPECS/${comp}.spec" \
         --define "_topdir ${rb}" \
@@ -189,6 +192,13 @@ build_component() {
         cp -p "$f" "${cdir}/"
         rpms+=("${cdir}/$(basename "$f")")
     done < <(find "${rb}/RPMS" -type f -name '*.rpm' -print0 | LC_ALL=C sort -z)
+    if [[ "$comp" == openssl ]]; then
+        want=2
+    else
+        want=1
+    fi
+    (( ${#rpms[@]} == want )) \
+        || die "expected ${want} RPM(s) for ${comp}, found ${#rpms[@]}: ${rpms[*]}"
     chmod 0644 "${cdir}"/*.rpm
     BUILT_RPMS[$comp]=$(printf '%s\n' "${rpms[@]}")
 }

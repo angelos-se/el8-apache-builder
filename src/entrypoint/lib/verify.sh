@@ -13,6 +13,7 @@ assert_forbidden_refs() {
 
 static_verify_rpm() {
     local rpm=$1 comp=$2 nv expected provides requires scripts f
+    [[ "$rpm" != *$'\n'* ]] || die "static_verify_rpm expects one RPM path, got: ${rpm}"
     case "$comp" in
         openssl)
             expected="${PREFIX}-openssl-${VER[openssl]}-${SEQ[openssl]}${DIST}.${ARCH}.rpm" ;;
@@ -104,6 +105,14 @@ static_verify_binaries() {
                 if printf '%s\n' "$dyn" | grep -Eq 'NEEDED.*lib(ssl|crypto)'; then
                     die "bundled APR/APR-util links OpenSSL: ${t}"
                 fi
+                ;;
+            "/opt/${PREFIX}/httpd/bin/httpd")
+                printf '%s\n' "$dyn" | grep -Fq "${hlib}" \
+                    || die "missing ${hlib} in RPATH of ${t}"
+                printf '%s\n' "$out" | grep -Fq "${hlib}/libapr-1.so.0" \
+                    || die "${t} did not resolve libapr-1.so.0 to ${hlib}"
+                printf '%s\n' "$out" | grep -Fq "${hlib}/libaprutil-1.so.0" \
+                    || die "${t} did not resolve libaprutil-1.so.0 to ${hlib}"
                 ;;
             *)
                 printf '%s\n' "$dyn" | grep -Fq "${olib}" \

@@ -230,6 +230,9 @@ prepare_stage_dir() {
     mkdir -p "$CACHE_BASE"
     chown builder:builder "$CACHE_BASE"
     STAGE="${STAGING_DIR}/${GEN_ID}"
+    rm -rf "$STAGE"
+    mkdir -p "$STAGE"
+    chown builder:builder "$STAGE"
 }
 
 run_as_builder() {
