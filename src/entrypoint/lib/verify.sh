@@ -132,14 +132,26 @@ static_verify_binaries() {
 }
 
 check_maps() {
-    local pid=$1 maps
+    local pid=$1 maps maps_text
     maps="/proc/${pid}/maps"
     local olib="/opt/${PREFIX}/openssl/lib64" hlib="/opt/${PREFIX}/httpd/lib"
-    [[ -r "$maps" ]] || die "cannot read ${maps}"
-    grep -Fq "${olib}/libssl.so.3" "$maps" || die "libssl.so.3 not from ${olib} in maps"
-    grep -Fq "${olib}/libcrypto.so.3" "$maps" || die "libcrypto.so.3 not from ${olib} in maps"
-    grep -Fq "${hlib}/libapr-1.so" "$maps" || die "bundled APR not mapped from ${hlib}"
-    if grep -Eq '/usr/lib64/lib(ssl|crypto)\.so\.1\.1|/usr/lib64/libapr|/opt/rh/' "$maps"; then
+    # Docker drops CAP_SYS_PTRACE by default, so root cannot open /proc/<pid>/maps
+    # of the web-owned httpd; read it as web (same UID).
+    maps_text=$(run_as_web cat "$maps") || die "cannot read ${maps} as web"
+    if ! printf '%s\n' "$maps_text" | grep -Fq "${olib}/libssl.so.3"; then
+        printf '%s\n' "$maps_text" | grep -E 'lib(ssl|crypto|apr)|mod_ssl' >&2 || true
+        die "libssl.so.3 not from ${olib} in maps"
+    fi
+    if ! printf '%s\n' "$maps_text" | grep -Fq "${olib}/libcrypto.so.3"; then
+        printf '%s\n' "$maps_text" | grep -E 'lib(ssl|crypto|apr)|mod_ssl' >&2 || true
+        die "libcrypto.so.3 not from ${olib} in maps"
+    fi
+    if ! printf '%s\n' "$maps_text" | grep -Fq "${hlib}/libapr-1.so"; then
+        printf '%s\n' "$maps_text" | grep -E 'lib(ssl|crypto|apr)|mod_ssl' >&2 || true
+        die "bundled APR not mapped from ${hlib}"
+    fi
+    if printf '%s\n' "$maps_text" | grep -Eq '/usr/lib64/lib(ssl|crypto)\.so\.1\.1|/usr/lib64/libapr|/opt/rh/'; then
+        printf '%s\n' "$maps_text" | grep -E 'lib(ssl|crypto|apr)|mod_ssl' >&2 || true
         die "system OpenSSL/APR or SCL library mapped at runtime"
     fi
     log "/proc/${pid}/maps check OK"
