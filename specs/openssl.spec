@@ -65,6 +65,7 @@ ln -sfn /etc/pki/tls/cert.pem %{buildroot}/opt/%{pkgprefix}/openssl/ssl/cert.pem
 /opt/%{pkgprefix}/openssl/lib64/libssl.so
 /opt/%{pkgprefix}/openssl/lib64/*.a
 /opt/%{pkgprefix}/openssl/lib64/pkgconfig
+/opt/%{pkgprefix}/openssl/lib64/cmake
 
 %changelog
 * Sat Dec 26 2026 Appliance Builder <builder@localhost> - %{version}-%{pkg_seq}

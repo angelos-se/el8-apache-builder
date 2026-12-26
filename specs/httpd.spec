@@ -18,7 +18,7 @@ Source1:        apr-%{apr_version}.tar.gz
 Source2:        apr-util-%{aprutil_version}.tar.gz
 BuildRequires:  gcc make autoconf automake libtool pkgconf-pkg-config
 BuildRequires:  pcre2-devel expat-devel zlib-devel %{pkgprefix}-openssl-devel
-Requires:       %{pkgprefix}-openssl
+Requires:       %{pkgprefix}-openssl libnghttp2 pcre2 expat zlib
 
 %description
 Apache httpd 2.4.x built from a pinned tag with bundled APR/APR-util and

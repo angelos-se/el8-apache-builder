@@ -14,7 +14,7 @@
   - EL8 clones (AlmaLinux/Rocky): `powertools` (verify exact repo ID via `dnf repolist --all` if unsure)
   - RHEL 8: `codeready-builder` (requires host entitlement/subscription)
   - EL9 / EL10: `crb`
-- Prefer `pcre2-devel` (pass `--with-pcre=/usr/bin/pcre2-config` for `httpd` 2.4.x) rather than legacy `pcre-devel`.
+- Prefer `pcre2-devel` (pass `--with-pcre=/usr/bin/pcre2-config` for `httpd` 2.4.x) rather than legacy `pcre-devel`. `httpd --enable-http2` silently disables HTTP/2 without `libnghttp2-devel`, so install it and declare `libnghttp2` as an explicit runtime `Requires:` (auto-requires from `/opt/%{pkgprefix}/` are filtered).
 - Install `perl-IPC-Cmd` for OpenSSL builds (`FindBin` is core Perl on EL8 — there is no `perl-FindBin` package); configure OpenSSL with `no-docs` to avoid EL8 doc-module issues.
 - EL8 ships older system GCC, Python, `git`, and Autoconf:
   - Use bash/awk/coreutils only for appliance scripts; do not rely on modern Python stdlib modules (e.g., `tomllib`) or modern `git` flags (stick to portable `git clone --depth 1 --branch <tag>` / `git fetch --tags` / `git ls-remote`).
@@ -37,7 +37,7 @@
   - `%global __requires_exclude_from ^/opt/%{pkgprefix}/`
   - Declare explicit `Requires:` on `<prefix>-*` package names.
 - NEVER write to `/etc/ld.so.conf.d/` and never run `ldconfig` in scriptlets. Link with `LDFLAGS="-Wl,-rpath=/opt/%{pkgprefix}/openssl/lib64 -Wl,--disable-new-dtags"`.
-- Symlink OpenSSL `ssl/certs` and `ssl/cert.pem` to `/etc/pki/tls/` and add `Requires: ca-certificates`. Run `make install_ssldirs DESTDIR=%{buildroot}` in addition to `install_sw` (the latter does not create `openssldir`). (Note: upstream OpenSSL will not automatically follow EL8 `update-crypto-policies` or FIPS settings.)
+- Symlink OpenSSL `ssl/certs` and `ssl/cert.pem` to `/etc/pki/tls/` and add `Requires: ca-certificates`. Run `make install_ssldirs DESTDIR=%{buildroot}` in addition to `install_sw` (the latter does not create `openssldir`); `install_ssldirs` also installs `bin/c_rehash` (remove it) and `install_dev` installs `lib64/cmake/OpenSSL/*.cmake` (package it in `-devel`) — both otherwise trip `%check-files`. (Note: upstream OpenSSL will not automatically follow EL8 `update-crypto-policies` or FIPS settings.)
 - Bundle pinned APR and APR-util in `httpd`'s `srclib/` (as `Source1`/`Source2` tarballs generated via `git archive`, extracted to `srclib/apr` and `srclib/apr-util`, configured with `--with-included-apr`) so system `apr-util` cannot pull system `libcrypto.so` into `httpd`.
 
 ## Repo & Runtime Rules

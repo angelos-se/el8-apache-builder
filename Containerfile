@@ -50,7 +50,7 @@ RUN set -euo pipefail; \
         rpm-build redhat-rpm-config gcc gcc-c++ make \
         autoconf automake libtool pkgconf-pkg-config \
         perl perl-IPC-Cmd \
-        pcre2-devel expat-devel zlib-devel zlib ca-certificates \
+        pcre2-devel expat-devel libnghttp2-devel zlib-devel zlib ca-certificates \
         git curl util-linux createrepo_c \
         bash findutils gzip tar diffutils which; \
     if [[ -n "$GCC_TOOLSET" ]]; then \
