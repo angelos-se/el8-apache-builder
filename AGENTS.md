@@ -25,7 +25,7 @@
 - Do not install the OS `openssl` package: the temporary HTTPS test certificate is generated with `/opt/<prefix>/openssl/bin/openssl` after our OpenSSL RPM is installed.
 
 ## RPM & Dynamic Linker Invariants
-- Build real RPMs with `rpmbuild` and `.spec` files (do not use `fpm`). Include `%{?dist}` in `Release:` so EL8 RPMs never collide with future EL9/EL10 repos (pass `--define "dist .el${EL_MAJOR}"` explicitly). Set `%global debug_package %{nil}` (a macro definition, NOT `%debug_package %{nil}`, which invokes the macro and injects `%package debug` into the preamble) to avoid `-debuginfo` clutter.
+- Build real RPMs with `rpmbuild` and `.spec` files (do not use `fpm`). Include `%{?dist}` in `Release:` so EL8 RPMs never collide with future EL9/EL10 repos (pass `--define "dist .el${EL_MAJOR}"` explicitly). Set `%global debug_package %{nil}` (a macro definition, NOT `%debug_package %{nil}`, which invokes the macro and injects `%package debug` into the preamble) to avoid `-debuginfo` clutter, and `%global _build_id_links none` so rpm 4.14 does not add `/usr/lib/.build-id` symlinks outside `/opt/%{pkgprefix}/`.
 - Use the guarded macro `%{!?pkgprefix:%global pkgprefix myorg}` in every spec so the CLI `--define "pkgprefix ..."` overrides the default.
 - Isolate all installed files under `/opt/%{pkgprefix}/openssl` and `/opt/%{pkgprefix}/httpd` with distinct package names (`%{pkgprefix}-openssl`, `%{pkgprefix}-openssl-devel`, `%{pkgprefix}-httpd`).
 - Configure OpenSSL with `--prefix=/opt/%{pkgprefix}/openssl --libdir=lib64` (on `x86_64`) so paths stay deterministic across EL8/9/10.

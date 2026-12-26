@@ -6,6 +6,7 @@
 %global __provides_exclude_from ^/opt/%{pkgprefix}/
 %global __requires_exclude_from ^/opt/%{pkgprefix}/
 %global debug_package %{nil}
+%global _build_id_links none
 
 Name:           %{pkgprefix}-httpd
 Version:        %{pkg_version}
