@@ -59,7 +59,7 @@ Listen 0.0.0.0:8080
 Listen 0.0.0.0:8081
 PidFile /data/.run/httpd.pid
 ScoreBoardFile /data/.run/httpd.scoreboard
-ErrorLog "|$exec /bin/cat >&2"
+ErrorLog "|/bin/sh -c 'exec /bin/cat >&2'"
 LogFormat "%h %l %u %t %r %>s %b" combined
 CustomLog "|/bin/cat" combined
 LogLevel warn
