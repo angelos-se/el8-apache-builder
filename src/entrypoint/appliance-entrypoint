@@ -2,15 +2,15 @@
 set -euo pipefail
 
 # shellcheck source=lib/common.sh
-source /usr/local/lib/appliance/lib/common.sh
+source "${IMAGE_LIB_DIR}/common.sh"
 # shellcheck source=lib/sources.sh
-source "${IMAGE_LIB_DIR}/lib/sources.sh"
+source "${IMAGE_LIB_DIR}/sources.sh"
 # shellcheck source=lib/build.sh
-source "${IMAGE_LIB_DIR}/lib/build.sh"
+source "${IMAGE_LIB_DIR}/build.sh"
 # shellcheck source=lib/verify.sh
-source "${IMAGE_LIB_DIR}/lib/verify.sh"
+source "${IMAGE_LIB_DIR}/verify.sh"
 # shellcheck source=lib/publish.sh
-source "${IMAGE_LIB_DIR}/lib/publish.sh"
+source "${IMAGE_LIB_DIR}/publish.sh"
 
 POST_INSTALL=0
 
