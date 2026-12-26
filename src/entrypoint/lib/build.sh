@@ -165,15 +165,19 @@ prepare_rpmbuild_tree() {
 
 build_component() {
     local comp=$1 rb="${STAGE}/rpmbuild" cdir f rpms=()
-    log "building ${comp} ${VER[$comp]}-${SEQ[$comp]}${DIST}"
-    run_as_builder rpmbuild -bb "${rb}/SPECS/${comp}.spec" \
+    log "building ${comp} ${VER[$comp]}-${SEQ[$comp]}${DIST} (rpmbuild $(rpmbuild --version | awk '{print $3}'))"
+    if ! run_as_builder rpmbuild -bb "${rb}/SPECS/${comp}.spec" \
         --define "_topdir ${rb}" \
         --define "dist ${DIST}" \
         --define "pkgprefix ${PREFIX}" \
         --define "pkg_version ${VER[$comp]}" \
         --define "pkg_seq ${SEQ[$comp]}" \
         --define "apr_version ${VER[apr]}" \
-        --define "aprutil_version ${VER[apr-util]}"
+        --define "aprutil_version ${VER[apr-util]}"; then
+        warn "rpmbuild failed; first 12 lines of ${rb}/SPECS/${comp}.spec:"
+        head -n 12 "${rb}/SPECS/${comp}.spec" >&2 || true
+        return 1
+    fi
 
     cdir=$(cache_dir_for "$comp")
     rm -rf "$cdir"

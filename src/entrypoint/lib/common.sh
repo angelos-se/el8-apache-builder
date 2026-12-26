@@ -15,6 +15,7 @@ readonly SRC_DIR="${DATA_DIR}/src"
 readonly CACHE_DIR="${DATA_DIR}/cache"
 readonly STAGING_DIR="${DATA_DIR}/staging"
 readonly RUN_DIR="${DATA_DIR}/.run"
+readonly BUILDER_HOME="${STATE_DIR}/builder-home"
 readonly REPO_ROOT="${DATA_DIR}/repo"
 
 readonly REQUIRED_KEYS=(PKG_PREFIX OPENSSL_TAG HTTPD_TAG APR_TAG APR_UTIL_TAG BUILD_JOBS KEEP_OLD_RPMS)
@@ -216,9 +217,9 @@ write_manifest() {
 }
 
 prepare_base_dirs() {
-    mkdir -p "$STATE_DIR" "$GENERATIONS_DIR" "$SRC_DIR" "$CACHE_DIR" \
+    mkdir -p "$STATE_DIR" "$BUILDER_HOME" "$GENERATIONS_DIR" "$SRC_DIR" "$CACHE_DIR" \
              "$STAGING_DIR" "$RUN_DIR" "${REPO_ROOT}/el${EL}"
-    chown builder:builder "$SRC_DIR" "$CACHE_DIR" "$STAGING_DIR" "$GENERATIONS_DIR"
+    chown builder:builder "$BUILDER_HOME" "$SRC_DIR" "$CACHE_DIR" "$STAGING_DIR" "$GENERATIONS_DIR"
     chown web:web "$RUN_DIR"
     chmod 0755 "$STATE_DIR" "$GENERATIONS_DIR" "$REPO_ROOT" "${REPO_ROOT}/el${EL}"
     CACHE_BASE="${CACHE_DIR}/el${EL}/${ARCH}/${PREFIX}"
@@ -233,6 +234,7 @@ prepare_stage_dir() {
 
 run_as_builder() {
     (
+        export HOME="${BUILDER_HOME}"
         if [[ -n "${IDENTITY[GCC_TOOLSET]}" ]]; then
             # shellcheck disable=SC1090
             . "/opt/rh/${IDENTITY[GCC_TOOLSET]}/enable"
