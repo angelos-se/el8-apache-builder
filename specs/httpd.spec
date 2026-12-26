@@ -56,6 +56,7 @@ cat > %{buildroot}/opt/%{pkgprefix}/httpd/conf/httpd.conf <<EOF
 ServerRoot "/opt/%{pkgprefix}/httpd"
 ServerName localhost:8080
 Listen 0.0.0.0:8080
+Listen 0.0.0.0:8081
 PidFile /data/.run/httpd.pid
 ScoreBoardFile /data/.run/httpd.scoreboard
 ErrorLog /proc/self/fd/2
@@ -79,6 +80,18 @@ DocumentRoot "/data/repo"
     Options FollowSymLinks Indexes
     Require all granted
 </Directory>
+
+<VirtualHost *:8080>
+    ServerName localhost:8080
+</VirtualHost>
+
+<VirtualHost *:8081>
+    ServerName localhost:8081
+    SSLEngine on
+    Protocols h2 http/1.1
+    SSLCertificateFile /data/.run/tls.crt
+    SSLCertificateKeyFile /data/.run/tls.key
+</VirtualHost>
 EOF
 
 %files

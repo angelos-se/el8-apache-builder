@@ -7,7 +7,7 @@
 - Target **EL8** first (`ARG BASE_IMAGE=rockylinux:8` is the default; `almalinux:8` also valid; NEVER use EOL CentOS 8). Parameterize `BASE_IMAGE` so EL9 and EL10 can be added later via the same `Containerfile`.
   - If using RHEL UBI (`ubi8/ubi`), remember full `-devel` repos require host entitlement/subscription; keep `rockylinux:8` as the default.
 - One configurable prefix, `PKG_PREFIX` (default/example `myorg`), becomes `/opt/<prefix>/...`, package names `<prefix>-openssl{,-devel}` and `<prefix>-httpd`, RPM macros (`%{pkgprefix}`), rpath, and `PKG_CONFIG_PATH`. It is a required `/config/build.conf` key, validated as `^[a-z][a-z0-9-]{0,30}$`.
-- The process serving port `8080` is the **built** `<prefix>-httpd`, not the OS httpd package.
+- The process serving ports `8080` (HTTP) and `8081` (HTTPS) is the **built** `<prefix>-httpd`, not the OS httpd package.
 
 ## EL8 Toolchain & Dependency Rules
 - Enable the extra `-devel` repo dynamically by EL major version (install `dnf-plugins-core` first if `dnf config-manager` is missing):
@@ -43,7 +43,7 @@
 ## Repo & Runtime Rules
 - Build, verify (`ldd`, `readelf -d`, `rpm -qp --provides`, `rpm -qp --requires`, `/proc/<pid>/maps` during temp HTTPS + HTTP/2 test), and run `createrepo_c` in `/data/staging/...` before atomically swapping into `/data/repo/elN/arch/`.
 - Never leave a broken build over a working live repo; keep the repo world-readable (`chmod -R a+rX`).
-- Run the built `httpd` as non-root (`web`) on port `8080`, logging to `/proc/self/fd/1` and `/proc/self/fd/2`, with `STOPSIGNAL SIGWINCH` and `exec` as PID 1 (via `setpriv` from `util-linux`).
+- Run the built `httpd` as non-root (`web`) on ports `8080` (HTTP) and `8081` (HTTPS + HTTP/2), logging to `/proc/self/fd/1` and `/proc/self/fd/2`, with `STOPSIGNAL SIGWINCH` and `exec` as PID 1 (via `setpriv` from `util-linux`). If `/config/tls.crt` and `/config/tls.key` are mounted (both required when either is present), copy them to `/data/.run/tls.{crt,key}` for `web`; otherwise generate a persistent self-signed cert in `/data/.tls/` using the built `/opt/<prefix>/openssl/bin/openssl`.
 - Track built tags, commit SHAs, and `.spec`/script hashes in `/data/.state/manifest`. Rebuilding OpenSSL or APR* must invalidate Apache; changing only `HTTPD_TAG` reuses cached OpenSSL RPMs.
 - Keep shell scripts `set -euo pipefail`, ShellCheck-clean, and cap parallelism via `BUILD_JOBS` (pass `--define "_smp_mflags -j${BUILD_JOBS}"` to rpmbuild and use `make %{?_smp_mflags}` in specs — never `make -j%{?_smp_mflags}`, since `_smp_mflags` already starts with `-j`).
 

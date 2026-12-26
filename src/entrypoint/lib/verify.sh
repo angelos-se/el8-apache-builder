@@ -166,6 +166,9 @@ dynamic_verify() {
 
     log "starting temporary HTTPS+HTTP/2 verification httpd on 127.0.0.1:${VERIFY_PORT}"
     rm -f "${RUN_DIR}/httpd-verify.pid" "${RUN_DIR}/httpd-verify.scoreboard"
+    touch "${vdir}/stdout.log" "${vdir}/stderr.log"
+    chown web:web "${vdir}/stdout.log" "${vdir}/stderr.log"
+    chmod 0644 "${vdir}/stdout.log" "${vdir}/stderr.log"
     run_as_web "/opt/${PREFIX}/httpd/bin/httpd" -DFOREGROUND -f "${vdir}/httpd.conf" \
         > "${vdir}/stdout.log" 2> "${vdir}/stderr.log" &
     pid=$!

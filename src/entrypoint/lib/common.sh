@@ -6,6 +6,8 @@ readonly IMAGE_DIR=/usr/local/lib/appliance
 readonly IMAGE_LIB_DIR="${IMAGE_DIR}/lib"
 readonly IMAGE_SPECS_DIR="${IMAGE_DIR}/specs"
 readonly CONFIG_FILE=/config/build.conf
+readonly CONFIG_TLS_CERT=/config/tls.crt
+readonly CONFIG_TLS_KEY=/config/tls.key
 readonly DATA_DIR=/data
 readonly STATE_DIR="${DATA_DIR}/.state"
 readonly MANIFEST_FILE="${STATE_DIR}/manifest"
@@ -15,6 +17,7 @@ readonly SRC_DIR="${DATA_DIR}/src"
 readonly CACHE_DIR="${DATA_DIR}/cache"
 readonly STAGING_DIR="${DATA_DIR}/staging"
 readonly RUN_DIR="${DATA_DIR}/.run"
+readonly TLS_DIR="${DATA_DIR}/.tls"
 readonly BUILDER_HOME="${STATE_DIR}/builder-home"
 readonly REPO_ROOT="${DATA_DIR}/repo"
 
@@ -218,12 +221,53 @@ write_manifest() {
 
 prepare_base_dirs() {
     mkdir -p "$STATE_DIR" "$BUILDER_HOME" "$GENERATIONS_DIR" "$SRC_DIR" "$CACHE_DIR" \
-             "$STAGING_DIR" "$RUN_DIR" "${REPO_ROOT}/el${EL}"
+             "$STAGING_DIR" "$RUN_DIR" "$TLS_DIR" "${REPO_ROOT}/el${EL}"
     chown builder:builder "$BUILDER_HOME" "$SRC_DIR" "$CACHE_DIR" "$STAGING_DIR" "$GENERATIONS_DIR"
-    chown web:web "$RUN_DIR"
+    chown web:web "$RUN_DIR" "$TLS_DIR"
+    chmod 0700 "$TLS_DIR"
     chmod 0755 "$STATE_DIR" "$GENERATIONS_DIR" "$REPO_ROOT" "${REPO_ROOT}/el${EL}"
     CACHE_BASE="${CACHE_DIR}/el${EL}/${ARCH}/${PREFIX}"
     REPO_ARCH_DIR="${REPO_ROOT}/el${EL}/${ARCH}"
+}
+
+prepare_tls() {
+    local ossl="/opt/${PREFIX}/openssl/bin/openssl"
+    local src_crt="" src_key=""
+    local self_crt="${TLS_DIR}/tls.crt"
+    local self_key="${TLS_DIR}/tls.key"
+    local run_crt="${RUN_DIR}/tls.crt"
+    local run_key="${RUN_DIR}/tls.key"
+
+    if [[ -e "$CONFIG_TLS_CERT" || -e "$CONFIG_TLS_KEY" ]]; then
+        [[ -f "$CONFIG_TLS_CERT" && -f "$CONFIG_TLS_KEY" ]] \
+            || die "both ${CONFIG_TLS_CERT} and ${CONFIG_TLS_KEY} must be present (regular files)"
+        [[ -s "$CONFIG_TLS_CERT" && -s "$CONFIG_TLS_KEY" ]] \
+            || die "mounted TLS cert/key must be non-empty"
+        "$ossl" x509 -noout -in "$CONFIG_TLS_CERT" >/dev/null 2>&1 \
+            || die "invalid TLS certificate: ${CONFIG_TLS_CERT}"
+        "$ossl" pkey -noout -passin pass: -in "$CONFIG_TLS_KEY" >/dev/null 2>&1 \
+            || die "invalid or passphrase-protected TLS private key: ${CONFIG_TLS_KEY}"
+        src_crt=$CONFIG_TLS_CERT
+        src_key=$CONFIG_TLS_KEY
+        log "using mounted TLS certificate from ${CONFIG_TLS_CERT}"
+    else
+        if [[ ! -s "$self_crt" || ! -s "$self_key" ]]; then
+            log "generating persistent self-signed TLS certificate in ${TLS_DIR}"
+            "$ossl" req -x509 -newkey rsa:2048 -nodes \
+                -days 365 -subj '/CN=localhost' \
+                -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' \
+                -keyout "$self_key" -out "$self_crt" >/dev/null 2>&1
+            chown web:web "$self_crt" "$self_key"
+            chmod 0644 "$self_crt"
+            chmod 0600 "$self_key"
+        fi
+        src_crt=$self_crt
+        src_key=$self_key
+        warn "using self-signed TLS certificate (${self_crt}); mount ${CONFIG_TLS_CERT} and ${CONFIG_TLS_KEY} for a proper cert"
+    fi
+
+    install -o web -g web -m 0644 "$src_crt" "$run_crt"
+    install -o web -g web -m 0600 "$src_key" "$run_key"
 }
 
 prepare_stage_dir() {

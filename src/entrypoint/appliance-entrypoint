@@ -48,7 +48,8 @@ determine_work
 prepare_stage_dir
 
 exec_final_httpd() {
-    log "executing built ${PREFIX}-httpd as web on port 8080"
+    prepare_tls
+    log "executing built ${PREFIX}-httpd as web on ports 8080 (HTTP) and 8081 (HTTPS)"
     rm -f "${RUN_DIR}/httpd.pid" "${RUN_DIR}/httpd.scoreboard"
     exec setpriv --reuid=web --regid=web --clear-groups "/opt/${PREFIX}/httpd/bin/httpd" -DFOREGROUND
 }
