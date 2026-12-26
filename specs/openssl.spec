@@ -37,7 +37,7 @@ export PKG_CONFIG_PATH=/opt/%{pkgprefix}/openssl/lib64/pkgconfig
     --openssldir=/opt/%{pkgprefix}/openssl/ssl \
     shared no-docs \
     "LDFLAGS=-Wl,-rpath=/opt/%{pkgprefix}/openssl/lib64 -Wl,--disable-new-dtags"
-make -j%{?_smp_mflags}
+make %{?_smp_mflags}
 
 %install
 make install_sw DESTDIR=%{buildroot}

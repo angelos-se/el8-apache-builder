@@ -46,7 +46,7 @@ export LDFLAGS="-Wl,-rpath=/opt/%{pkgprefix}/openssl/lib64 -Wl,-rpath=/opt/%{pkg
     --enable-http2 \
     --enable-so \
     --enable-mods-shared=all
-make -j%{?_smp_mflags}
+make %{?_smp_mflags}
 
 %install
 make install DESTDIR=%{buildroot}

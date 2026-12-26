@@ -169,6 +169,7 @@ build_component() {
     if ! run_as_builder rpmbuild -bb "${rb}/SPECS/${comp}.spec" \
         --define "_topdir ${rb}" \
         --define "dist ${DIST}" \
+        --define "_smp_mflags -j${CFG[BUILD_JOBS]}" \
         --define "pkgprefix ${PREFIX}" \
         --define "pkg_version ${VER[$comp]}" \
         --define "pkg_seq ${SEQ[$comp]}" \

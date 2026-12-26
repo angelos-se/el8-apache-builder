@@ -45,7 +45,7 @@
 - Never leave a broken build over a working live repo; keep the repo world-readable (`chmod -R a+rX`).
 - Run the built `httpd` as non-root (`web`) on port `8080`, logging to `/proc/self/fd/1` and `/proc/self/fd/2`, with `STOPSIGNAL SIGWINCH` and `exec` as PID 1 (via `setpriv` from `util-linux`).
 - Track built tags, commit SHAs, and `.spec`/script hashes in `/data/.state/manifest`. Rebuilding OpenSSL or APR* must invalidate Apache; changing only `HTTPD_TAG` reuses cached OpenSSL RPMs.
-- Keep shell scripts `set -euo pipefail`, ShellCheck-clean, and cap parallelism via `BUILD_JOBS`.
+- Keep shell scripts `set -euo pipefail`, ShellCheck-clean, and cap parallelism via `BUILD_JOBS` (pass `--define "_smp_mflags -j${BUILD_JOBS}"` to rpmbuild and use `make %{?_smp_mflags}` in specs — never `make -j%{?_smp_mflags}`, since `_smp_mflags` already starts with `-j`).
 
 ## Agreed Design Decisions
 - **Config contract (`/config/build.conf`):** all keys required; unknown/missing/duplicate keys fail startup. Allowed keys: `PKG_PREFIX`, `OPENSSL_TAG`, `HTTPD_TAG`, `APR_TAG`, `APR_UTIL_TAG`, `BUILD_JOBS`, `KEEP_OLD_RPMS`. Full-line `#` comments and blank lines allowed; no inline comments, no quoting, no trimming of values, no shell expansion. `BUILD_JOBS` integer `1..128`, `KEEP_OLD_RPMS` literal `0|1`, `PKG_PREFIX` `^[a-z][a-z0-9-]{0,30}$`, tags `^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$` plus `git check-ref-format "refs/tags/$TAG"`. RPM `Version` is derived by stripping `openssl-`/optional `v`, replacing `-` with `~` (EL8 rpm 4.14 supports `~`, not `^`), and requiring dot-separated numeric components with an optional `~`/`+` suffix (`^[0-9]+(\.[0-9]+)+([~+][A-Za-z0-9._~+-]*)?$`).
