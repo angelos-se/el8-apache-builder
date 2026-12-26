@@ -6,26 +6,30 @@ See `AGENTS.md` for the full design rules and agreed decisions.
 
 ## Build the image
 
-```sh
-docker build -f Containerfile -t myorg/el8-apache-builder .
-```
-
-Or with BuildKit/buildx (avoids the legacy-builder deprecation warning):
+Primary workflow is BuildKit via `buildx` (the legacy `docker build` builder is deprecated):
 
 ```sh
 docker buildx build -f Containerfile --load -t myorg/el8-apache-builder .
 ```
 
+`--load` puts the result into the local Docker image store so `docker run` can use it. If `docker buildx` is missing, install `docker-buildx-plugin` (on EL/RHEL: `dnf install docker-buildx-plugin`), or use the legacy fallback:
+
+```sh
+docker build -f Containerfile -t myorg/el8-apache-builder .
+```
+
 Only `BASE_IMAGE` is pulled from a registry (default `rockylinux:8`; `almalinux:8` also works):
 
 ```sh
-docker build -f Containerfile --build-arg BASE_IMAGE=almalinux:8 -t myorg/el8-apache-builder .
+docker buildx build -f Containerfile --load \
+  --build-arg BASE_IMAGE=almalinux:8 -t myorg/el8-apache-builder .
 ```
 
 If an upstream tag needs a newer compiler, rebuild the image with a GCC toolset SCL (activated only during the build step, never replacing system GCC):
 
 ```sh
-docker build -f Containerfile --build-arg GCC_TOOLSET=gcc-toolset-13 -t myorg/el8-apache-builder .
+docker buildx build -f Containerfile --load \
+  --build-arg GCC_TOOLSET=gcc-toolset-13 -t myorg/el8-apache-builder .
 ```
 
 RHEL UBI (`--build-arg BASE_IMAGE=ubi8/ubi`) requires host entitlement/subscription for `codeready-builder`.
