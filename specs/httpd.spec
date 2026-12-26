@@ -59,9 +59,9 @@ Listen 0.0.0.0:8080
 Listen 0.0.0.0:8081
 PidFile /data/.run/httpd.pid
 ScoreBoardFile /data/.run/httpd.scoreboard
-ErrorLog /proc/self/fd/2
+ErrorLog "|$exec /bin/cat >&2"
 LogFormat "%h %l %u %t %r %>s %b" combined
-CustomLog /proc/self/fd/1 combined
+CustomLog "|/bin/cat" combined
 LogLevel warn
 
 LoadModule unixd_module modules/mod_unixd.so
