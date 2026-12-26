@@ -41,6 +41,8 @@ make %{?_smp_mflags}
 
 %install
 make install_sw DESTDIR=%{buildroot}
+make install_ssldirs DESTDIR=%{buildroot}
+mkdir -p %{buildroot}/opt/%{pkgprefix}/openssl/ssl
 rm -rf %{buildroot}/opt/%{pkgprefix}/openssl/ssl/certs \
        %{buildroot}/opt/%{pkgprefix}/openssl/ssl/misc
 ln -sfn /etc/pki/tls/certs %{buildroot}/opt/%{pkgprefix}/openssl/ssl/certs

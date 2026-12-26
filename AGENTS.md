@@ -37,7 +37,7 @@
   - `%global __requires_exclude_from ^/opt/%{pkgprefix}/`
   - Declare explicit `Requires:` on `<prefix>-*` package names.
 - NEVER write to `/etc/ld.so.conf.d/` and never run `ldconfig` in scriptlets. Link with `LDFLAGS="-Wl,-rpath=/opt/%{pkgprefix}/openssl/lib64 -Wl,--disable-new-dtags"`.
-- Symlink OpenSSL `ssl/certs` and `ssl/cert.pem` to `/etc/pki/tls/` and add `Requires: ca-certificates`. (Note: upstream OpenSSL will not automatically follow EL8 `update-crypto-policies` or FIPS settings.)
+- Symlink OpenSSL `ssl/certs` and `ssl/cert.pem` to `/etc/pki/tls/` and add `Requires: ca-certificates`. Run `make install_ssldirs DESTDIR=%{buildroot}` in addition to `install_sw` (the latter does not create `openssldir`). (Note: upstream OpenSSL will not automatically follow EL8 `update-crypto-policies` or FIPS settings.)
 - Bundle pinned APR and APR-util in `httpd`'s `srclib/` (as `Source1`/`Source2` tarballs generated via `git archive`, extracted to `srclib/apr` and `srclib/apr-util`, configured with `--with-included-apr`) so system `apr-util` cannot pull system `libcrypto.so` into `httpd`.
 
 ## Repo & Runtime Rules
