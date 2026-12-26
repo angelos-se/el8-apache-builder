@@ -70,6 +70,23 @@ Published repo URLs:
 - HTTP: `http://localhost:8080/el8/x86_64/`
 - HTTPS: `https://localhost:8081/el8/x86_64/`
 
+To run detached (in the background), add `-d` and `--name`:
+
+```sh
+docker run -d --restart unless-stopped --name el8-apache-builder \
+  -v /srv/appliance-config:/config:ro \
+  -v /srv/appliance-data:/data \
+  -p 8080:8080 \
+  -p 8081:8081 \
+  myorg/el8-apache-builder
+
+docker logs -f el8-apache-builder   # follow logs
+docker stop el8-apache-builder      # graceful stop (SIGWINCH)
+docker rm el8-apache-builder        # remove after stopping
+```
+
+For a one-off detached run that cleans itself up on stop, replace `--restart unless-stopped` with `--rm`.
+
 ## TLS / HTTPS (port 8081)
 
 On every start, the appliance prepares the TLS certificate and key in `/data/.run/tls.{crt,key}` (readable by the `web` user):
