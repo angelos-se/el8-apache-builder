@@ -13,11 +13,15 @@ assert_forbidden_refs() {
 
 static_verify_rpm() {
     local rpm=$1 comp=$2 nv expected provides requires scripts f
-    if [[ "$comp" == openssl ]]; then
-        expected="${PREFIX}-openssl-${VER[openssl]}-${SEQ[openssl]}${DIST}.${ARCH}.rpm"
-    else
-        expected=$(expected_httpd_rpm)
-    fi
+    case "$comp" in
+        openssl)
+            expected="${PREFIX}-openssl-${VER[openssl]}-${SEQ[openssl]}${DIST}.${ARCH}.rpm" ;;
+        openssl-devel)
+            expected="${PREFIX}-openssl-devel-${VER[openssl]}-${SEQ[openssl]}${DIST}.${ARCH}.rpm" ;;
+        httpd)
+            expected=$(expected_httpd_rpm) ;;
+        *) die "unknown component for static_verify_rpm: ${comp}" ;;
+    esac
     [[ "$(basename "$rpm")" == "$expected" ]] || die "unexpected RPM filename: $(basename "$rpm")"
 
     nv=$(rpm -qp --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n' "$rpm")
@@ -34,10 +38,16 @@ static_verify_rpm() {
         die "auto-generated /opt path leaked into Requires of ${expected}"
     fi
     case "$comp" in
-        openssl) printf '%s\n' "$requires" | grep -Fxq 'ca-certificates' \
-            || die "${expected} missing Requires: ca-certificates" ;;
-        httpd)   printf '%s\n' "$requires" | grep -Fxq "${PREFIX}-openssl" \
-            || die "${expected} missing Requires: ${PREFIX}-openssl" ;;
+        openssl)
+            printf '%s\n' "$requires" | grep -Fxq 'ca-certificates' \
+                || die "${expected} missing Requires: ca-certificates" ;;
+        openssl-devel)
+            printf '%s\n' "$requires" \
+                | grep -Fxq "${PREFIX}-openssl = ${VER[openssl]}-${SEQ[openssl]}${DIST}" \
+                || die "${expected} missing Requires: ${PREFIX}-openssl = ${VER[openssl]}-${SEQ[openssl]}${DIST}" ;;
+        httpd)
+            printf '%s\n' "$requires" | grep -Fxq "${PREFIX}-openssl" \
+                || die "${expected} missing Requires: ${PREFIX}-openssl" ;;
     esac
 
     scripts=$(rpm -qp --scripts "$rpm")

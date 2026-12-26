@@ -77,7 +77,12 @@ fi
 if (( NEED_OPENSSL )); then
     build_component openssl
     while IFS= read -r f; do
-        [[ -n "$f" ]] && static_verify_rpm "$f" openssl
+        [[ -n "$f" ]] || continue
+        if [[ "$(basename "$f")" == "${PREFIX}-openssl-devel-"* ]]; then
+            static_verify_rpm "$f" openssl-devel
+        else
+            static_verify_rpm "$f" openssl
+        fi
     done <<< "${BUILT_RPMS[openssl]}"
 fi
 
