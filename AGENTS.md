@@ -15,7 +15,7 @@
   - RHEL 8: `codeready-builder` (requires host entitlement/subscription)
   - EL9 / EL10: `crb`
 - Prefer `pcre2-devel` (pass `--with-pcre=/usr/bin/pcre2-config` for `httpd` 2.4.x) rather than legacy `pcre-devel`.
-- Install `perl-IPC-Cmd` (and `perl-FindBin`) for OpenSSL builds; configure OpenSSL with `no-docs` to avoid EL8 doc-module issues.
+- Install `perl-IPC-Cmd` for OpenSSL builds (`FindBin` is core Perl on EL8 — there is no `perl-FindBin` package); configure OpenSSL with `no-docs` to avoid EL8 doc-module issues.
 - EL8 ships older system GCC, Python, `git`, and Autoconf:
   - Use bash/awk/coreutils only for appliance scripts; do not rely on modern Python stdlib modules (e.g., `tomllib`) or modern `git` flags (stick to portable `git clone --depth 1 --branch <tag>` / `git fetch --tags` / `git ls-remote`).
   - If an upstream release requires a newer compiler than EL8's default GCC, install a `gcc-toolset-*` SCL via `ARG GCC_TOOLSET=` and activate `/opt/rh/<toolset>/enable` **only inside the build subshell**; never replace system GCC and never let `/opt/rh/` leak into install/serve or linked binaries.

@@ -12,7 +12,7 @@ Summary:        Pinned OpenSSL for %{pkgprefix} appliances
 License:        Apache-2.0
 URL:            https://www.openssl.org/
 Source0:        openssl-%{version}.tar.gz
-BuildRequires:  gcc make perl perl-IPC-Cmd perl-FindBin zlib-devel
+BuildRequires:  gcc make perl perl-IPC-Cmd zlib-devel
 Requires:       ca-certificates
 
 %description

@@ -49,7 +49,7 @@ RUN set -euo pipefail; \
     dnf install -y \
         rpm-build redhat-rpm-config gcc gcc-c++ make \
         autoconf automake libtool pkgconf-pkg-config \
-        perl perl-IPC-Cmd perl-FindBin \
+        perl perl-IPC-Cmd \
         pcre2-devel expat-devel zlib-devel zlib ca-certificates \
         git curl util-linux createrepo_c \
         bash coreutils findutils gzip tar diffutils which; \
