@@ -1,5 +1,5 @@
 %{!?pkgprefix:%global pkgprefix myorg}
-%{!?pkg_version:%global pkg_version 3.0.14}
+%{!?pkg_version:%global pkg_version 3.5.10}
 %{!?pkg_seq:%global pkg_seq 1}
 %global __provides_exclude_from ^/opt/%{pkgprefix}/
 %global __requires_exclude_from ^/opt/%{pkgprefix}/

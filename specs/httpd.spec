@@ -1,5 +1,5 @@
 %{!?pkgprefix:%global pkgprefix myorg}
-%{!?pkg_version:%global pkg_version 2.4.62}
+%{!?pkg_version:%global pkg_version 2.4.72}
 %{!?pkg_seq:%global pkg_seq 1}
 %{!?apr_version:%global apr_version 1.7.4}
 %{!?aprutil_version:%global aprutil_version 1.6.3}

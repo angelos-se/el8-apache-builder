@@ -113,7 +113,8 @@ static_verify_binaries() {
 }
 
 check_maps() {
-    local pid=$1 maps="/proc/${pid}/maps"
+    local pid=$1 maps
+    maps="/proc/${pid}/maps"
     local olib="/opt/${PREFIX}/openssl/lib64" hlib="/opt/${PREFIX}/httpd/lib"
     [[ -r "$maps" ]] || die "cannot read ${maps}"
     grep -Fq "${olib}/libssl.so.3" "$maps" || die "libssl.so.3 not from ${olib} in maps"

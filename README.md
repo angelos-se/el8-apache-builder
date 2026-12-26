@@ -40,8 +40,8 @@ Copy `config/build.conf.example` to `build.conf` and set real upstream tags. All
 
 ```ini
 PKG_PREFIX=myorg
-OPENSSL_TAG=openssl-3.0.14
-HTTPD_TAG=2.4.62
+OPENSSL_TAG=openssl-3.5.10
+HTTPD_TAG=2.4.72
 APR_TAG=1.7.4
 APR_UTIL_TAG=1.6.3
 BUILD_JOBS=4

@@ -56,8 +56,12 @@ compute_sequences() {
 }
 
 bump_seq() {
-    local comp=$1
-    SEQ[$comp]=$(( 10#${SEQ[$comp]} + 1 ))
+    local comp=$1 key
+    key="${comp^^}"
+    # Only bump when rebuilding the same Version; a new Version starts at 1.
+    if [[ "${MAN[${key}_VERSION]:-}" == "${VER[$comp]}" ]]; then
+        SEQ[$comp]=$(( 10#${SEQ[$comp]} + 1 ))
+    fi
 }
 
 identity_changed() {
