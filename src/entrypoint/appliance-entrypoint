@@ -34,9 +34,10 @@ mkdir -p "$STATE_DIR"
 exec 9>"${LOCK_FILE}"
 flock -x -w 300 9 || die "could not acquire ${LOCK_FILE}"
 
-log "starting EL${EL} ${ARCH} appliance (prefix=${PREFIX})"
 load_identity
 parse_config
+prepare_base_dirs
+log "starting EL${EL} ${ARCH} appliance (prefix=${PREFIX})"
 compute_image_hashes
 read_manifest
 derive_versions
@@ -44,7 +45,7 @@ resolve_sources
 compute_sequences
 compute_input_sha
 determine_work
-prepare_dirs
+prepare_stage_dir
 
 exec_final_httpd() {
     log "executing built ${PREFIX}-httpd as web on port 8080"

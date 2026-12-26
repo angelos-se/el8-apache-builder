@@ -215,7 +215,7 @@ write_manifest() {
     mv -Tf "$tmp" "$MANIFEST_FILE"
 }
 
-prepare_dirs() {
+prepare_base_dirs() {
     mkdir -p "$STATE_DIR" "$GENERATIONS_DIR" "$SRC_DIR" "$CACHE_DIR" \
              "$STAGING_DIR" "$RUN_DIR" "${REPO_ROOT}/el${EL}"
     chown builder:builder "$SRC_DIR" "$CACHE_DIR" "$STAGING_DIR" "$GENERATIONS_DIR"
@@ -223,6 +223,9 @@ prepare_dirs() {
     chmod 0755 "$STATE_DIR" "$GENERATIONS_DIR" "$REPO_ROOT" "${REPO_ROOT}/el${EL}"
     CACHE_BASE="${CACHE_DIR}/el${EL}/${ARCH}/${PREFIX}"
     REPO_ARCH_DIR="${REPO_ROOT}/el${EL}/${ARCH}"
+}
+
+prepare_stage_dir() {
     mkdir -p "$CACHE_BASE"
     chown builder:builder "$CACHE_BASE"
     STAGE="${STAGING_DIR}/${GEN_ID}"
