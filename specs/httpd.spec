@@ -5,7 +5,7 @@
 %{!?aprutil_version:%global aprutil_version 1.6.3}
 %global __provides_exclude_from ^/opt/%{pkgprefix}/
 %global __requires_exclude_from ^/opt/%{pkgprefix}/
-%debug_package %{nil}
+%global debug_package %{nil}
 
 Name:           %{pkgprefix}-httpd
 Version:        %{pkg_version}
