@@ -19,7 +19,7 @@
 - EL8 ships older system GCC, Python, `git`, and Autoconf:
   - Use bash/awk/coreutils only for appliance scripts; do not rely on modern Python stdlib modules (e.g., `tomllib`) or modern `git` flags (stick to portable `git clone --depth 1 --branch <tag>` / `git fetch --tags` / `git ls-remote`).
   - If an upstream release requires a newer compiler than EL8's default GCC, install a `gcc-toolset-*` SCL via `ARG GCC_TOOLSET=` and activate `/opt/rh/<toolset>/enable` **only inside the build subshell**; never replace system GCC and never let `/opt/rh/` leak into install/serve or linked binaries.
-  - Check `httpd`/`apr`/`apr-util` `./buildconf` compatibility with EL8's Autoconf early in Step 4.
+  - Check `httpd`/`apr`/`apr-util` `./buildconf` compatibility with EL8's Autoconf early in Step 4; bundled APR's `buildconf` needs `python3`, `autoconf`, and `libtool` (providing both `libtool` and `libtoolize`). `build.sh` tees every `rpmbuild` run to `${STAGE}/rpmbuild-<comp>.log` and prints the last 60 lines on failure.
 - EL8 minimal images ship `coreutils-single` (provides `sha256sum`, `sort`, `wc`, etc. as a multicall binary); do not explicitly install `coreutils` — it conflicts with `coreutils-single`.
 - EL8 `x86_64` baseline is `x86-64-v1` (avoid adding non-portable CPU tuning flags).
 - Do not install the OS `openssl` package: the temporary HTTPS test certificate is generated with `/opt/<prefix>/openssl/bin/openssl` after our OpenSSL RPM is installed.
