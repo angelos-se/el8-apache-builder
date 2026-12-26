@@ -56,7 +56,7 @@ cat > %{buildroot}/opt/%{pkgprefix}/httpd/conf/httpd.conf <<EOF
 ServerRoot "/opt/%{pkgprefix}/httpd"
 ServerName localhost:8080
 Listen 0.0.0.0:8080
-PidFile /dev/null
+PidFile /data/.run/httpd.pid
 ScoreBoardFile /data/.run/httpd.scoreboard
 ErrorLog /proc/self/fd/2
 LogFormat "%h %l %u %t %r %>s %b" combined

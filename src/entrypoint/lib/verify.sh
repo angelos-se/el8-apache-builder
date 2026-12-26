@@ -165,6 +165,7 @@ dynamic_verify() {
     fi
 
     log "starting temporary HTTPS+HTTP/2 verification httpd on 127.0.0.1:${VERIFY_PORT}"
+    rm -f "${RUN_DIR}/httpd-verify.pid" "${RUN_DIR}/httpd-verify.scoreboard"
     run_as_web "/opt/${PREFIX}/httpd/bin/httpd" -DFOREGROUND -f "${vdir}/httpd.conf" \
         > "${vdir}/stdout.log" 2> "${vdir}/stderr.log" &
     pid=$!
@@ -190,6 +191,7 @@ dynamic_verify() {
     check_maps "$pid"
     kill -TERM "$pid" 2>/dev/null || true
     wait "$pid" 2>/dev/null || true
+    rm -f "${RUN_DIR}/httpd-verify.pid" "${RUN_DIR}/httpd-verify.scoreboard"
     rm -rf "$vdir"
     log "dynamic HTTPS+HTTP/2 verification OK"
 }

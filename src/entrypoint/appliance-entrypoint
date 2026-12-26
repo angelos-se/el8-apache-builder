@@ -49,6 +49,7 @@ prepare_stage_dir
 
 exec_final_httpd() {
     log "executing built ${PREFIX}-httpd as web on port 8080"
+    rm -f "${RUN_DIR}/httpd.pid" "${RUN_DIR}/httpd.scoreboard"
     exec setpriv --reuid=web --regid=web --clear-groups "/opt/${PREFIX}/httpd/bin/httpd" -DFOREGROUND
 }
 
