@@ -1,0 +1,4 @@
+build.conf
+data/
+*.rpm
+.DS_Store

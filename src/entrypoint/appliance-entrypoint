@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# shellcheck source=lib/common.sh
+source /usr/local/lib/appliance/lib/common.sh
+# shellcheck source=lib/sources.sh
+source "${IMAGE_LIB_DIR}/lib/sources.sh"
+# shellcheck source=lib/build.sh
+source "${IMAGE_LIB_DIR}/lib/build.sh"
+# shellcheck source=lib/verify.sh
+source "${IMAGE_LIB_DIR}/lib/verify.sh"
+# shellcheck source=lib/publish.sh
+source "${IMAGE_LIB_DIR}/lib/publish.sh"
+
+POST_INSTALL=0
+
+on_exit() {
+    local code=$?
+    if (( code != 0 && POST_INSTALL == 1 )); then
+        rollback_install || warn "rollback failed"
+        log "installation rolled back; live repo left untouched"
+    fi
+}
+trap on_exit EXIT
+
+for arg in "$@"; do
+    case "$arg" in
+        --refresh) REFRESH_FLAG=1 ;;
+        *) die "unknown argument: ${arg} (supported: --refresh)" ;;
+    esac
+done
+
+mkdir -p "$STATE_DIR"
+exec 9>"${LOCK_FILE}"
+flock -x -w 300 9 || die "could not acquire ${LOCK_FILE}"
+
+log "starting EL${EL} ${ARCH} appliance (prefix=${PREFIX})"
+load_identity
+parse_config
+compute_image_hashes
+read_manifest
+derive_versions
+resolve_sources
+compute_sequences
+compute_input_sha
+determine_work
+prepare_dirs
+
+exec_final_httpd() {
+    log "executing built ${PREFIX}-httpd as web on port 8080"
+    exec setpriv --reuid=web --regid=web --clear-groups "/opt/${PREFIX}/httpd/bin/httpd" -DFOREGROUND
+}
+
+if (( NEED_OPENSSL == 0 && NEED_HTTPD == 0 \
+      && NEED_INSTALL_OPENSSL == 0 && NEED_INSTALL_HTTPD == 0 \
+      && NEED_REPUBLISH == 0 )); then
+    if [[ -L "$REPO_ARCH_DIR" && -f "${REPO_ARCH_DIR}/repodata/repomd.xml" ]]; then
+        log "all inputs, artifacts, install, and repo are fresh; skipping build"
+        if [[ "${MAN[CONFIG_SHA256]:-}" != "$CONFIG_SHA256" \
+           || "${MAN[BUILD_JOBS]:-}" != "${CFG[BUILD_JOBS]}" ]]; then
+            GEN_DIR=$(readlink -f "$REPO_ARCH_DIR")
+            REPODATA_SHA256=$(sha256_file "${GEN_DIR}/repodata/repomd.xml")
+            update_manifest
+        fi
+        exec_final_httpd
+    fi
+    warn "live repo missing or invalid despite fresh manifest; republishing"
+    NEED_REPUBLISH=1
+fi
+
+if (( NEED_OPENSSL || NEED_HTTPD )); then
+    prepare_rpmbuild_tree
+    make_tarballs
+fi
+
+if (( NEED_OPENSSL )); then
+    build_component openssl
+    while IFS= read -r f; do
+        [[ -n "$f" ]] && static_verify_rpm "$f" openssl
+    done <<< "${BUILT_RPMS[openssl]}"
+fi
+
+if (( NEED_INSTALL_OPENSSL )); then
+    POST_INSTALL=1
+    mapfile -t ossl_files < <(cache_rpm_paths openssl)
+    install_rpms "${ossl_files[@]}"
+fi
+
+if (( NEED_HTTPD )); then
+    build_component httpd
+    static_verify_rpm "${BUILT_RPMS[httpd]}" httpd
+    verify_httpd_configure_log
+fi
+
+if (( NEED_INSTALL_HTTPD )); then
+    POST_INSTALL=1
+    install_rpms "$(cache_dir_for httpd)/$(expected_httpd_rpm)"
+fi
+
+if (( POST_INSTALL == 1 || NEED_REPUBLISH == 1 )); then
+    static_verify_binaries
+    dynamic_verify
+fi
+
+if (( NEED_REPUBLISH == 1 )); then
+    assemble_generation
+    swap_repo_symlink
+    update_manifest
+    POST_INSTALL=0
+fi
+
+exec_final_httpd
