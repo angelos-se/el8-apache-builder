@@ -181,7 +181,10 @@ dynamic_verify() {
     touch "${vdir}/stdout.log" "${vdir}/stderr.log"
     chown web:web "${vdir}/stdout.log" "${vdir}/stderr.log"
     chmod 0644 "${vdir}/stdout.log" "${vdir}/stderr.log"
-    run_as_web "/opt/${PREFIX}/httpd/bin/httpd" -DFOREGROUND -f "${vdir}/httpd.conf" \
+    # Invoke setpriv directly (not via the run_as_web shell function) so $! is
+    # the web-owned httpd PID itself rather than an intermediate root subshell.
+    setpriv --reuid=web --regid=web --clear-groups \
+        "/opt/${PREFIX}/httpd/bin/httpd" -DFOREGROUND -f "${vdir}/httpd.conf" \
         > "${vdir}/stdout.log" 2> "${vdir}/stderr.log" &
     pid=$!
 
