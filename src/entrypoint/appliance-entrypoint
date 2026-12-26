@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # shellcheck source=lib/common.sh
-source "${IMAGE_LIB_DIR}/common.sh"
+source /usr/local/lib/appliance/lib/common.sh
 # shellcheck source=lib/sources.sh
 source "${IMAGE_LIB_DIR}/sources.sh"
 # shellcheck source=lib/build.sh
