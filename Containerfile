@@ -52,7 +52,7 @@ RUN set -euo pipefail; \
         perl perl-IPC-Cmd \
         pcre2-devel expat-devel zlib-devel zlib ca-certificates \
         git curl util-linux createrepo_c \
-        bash coreutils findutils gzip tar diffutils which; \
+        bash findutils gzip tar diffutils which; \
     if [[ -n "$GCC_TOOLSET" ]]; then \
         dnf install -y "$GCC_TOOLSET"; \
     fi; \
